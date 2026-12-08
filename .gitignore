@@ -1,0 +1,26 @@
+# Root .env
+.env
+
+# All .env files in subfolders
+*.env
+**/*.env
+
+# Node dependencies
+node_modules/
+
+# Build folders
+build/
+dist/
+
+# Firebase keys
+api/config/*.json
+*firebase-adminsdk*.json
+firebase-service-account.json
+
+# Personal notes
+my_note.txt
+
+# Logs
+*.log
+npm-debug.log
+yarn-error.log
