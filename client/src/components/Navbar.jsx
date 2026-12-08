@@ -42,7 +42,7 @@ function Navbar() {
   // };
 
   return (
-    <nav className="w-full bg-gray-300 shadow-md">
+    <nav className="w-full bg-gray-300 shadow-md shrink-0">
       <div className="flex justify-between items-center gap-2 sm:gap-4 max-w-6xl mx-auto px-3 sm:px-6 py-3">
         {/* Logo */}
         <Link to="/" className="shrink-0">

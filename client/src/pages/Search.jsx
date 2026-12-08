@@ -314,7 +314,7 @@ function Search() {
   }
 
   return (
-    <div className="flex flex-col md:flex-row flex-1">
+    <div className="flex flex-col md:flex-row flex-1 md:min-h-0 md:overflow-hidden">
       {/* Mobile Filter Toggle */}
       <div className="md:hidden px-4 pt-4">
         <button
@@ -330,7 +330,7 @@ function Search() {
       <div
         className={`${
           showFilters ? "block" : "hidden"
-        } md:block p-4 sm:p-6 pb-8 border-b md:border-b-0 border-slate-400 md:border-r-2 md:w-80 lg:w-96 shrink-0`}
+        } md:block p-4 sm:p-6 pb-8 border-b md:border-b-0 border-slate-400 md:border-r-2 md:w-80 lg:w-96 shrink-0 md:h-full md:overflow-y-auto`}
       >
         <form onSubmit={handleSubmit} className="flex flex-col gap-5 sm:gap-6">
           {/* Location */}
@@ -611,7 +611,7 @@ function Search() {
       </div>
 
       {/* Results */}
-      <div className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-10">
+      <div className="flex-1 min-w-0 md:h-full md:overflow-y-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-10">
         <h1 className="text-2xl sm:text-3xl font-semibold text-slate-700 mb-6">
           Listing results:
         </h1>
