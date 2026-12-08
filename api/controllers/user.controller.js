@@ -2,6 +2,15 @@ import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+const getCookieOptions = () => {
+  const isProduction = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+  };
+};
+
 const formatAvatarUrl = (user) => {
   if (user.avatar?.data && user.avatar?.contentType) {
     return `data:${user.avatar.contentType};base64,${user.avatar.data.toString(
@@ -135,7 +144,7 @@ export const loginUser = async (req, res, next) => {
               Math.floor(existingUser.passwordChangedAt.getTime() / 1000)
           ) {
             // Token is invalid due to password change, clear cookie and allow new login
-            res.clearCookie("access_token");
+            res.clearCookie("access_token", getCookieOptions());
           } else {
             return res.status(200).json({
               success: true,
@@ -147,7 +156,7 @@ export const loginUser = async (req, res, next) => {
       } catch (err) {
         console.error("From user.controller.js (loginUser): ", err);
         // Invalid token — clear cookie and allow login to proceed
-        res.clearCookie("access_token");
+        res.clearCookie("access_token", getCookieOptions());
       }
     }
 
@@ -192,9 +201,7 @@ export const loginUser = async (req, res, next) => {
     // 4. Set HttpOnly cookie and respond
     res
       .cookie("access_token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax", // 🔥 CHANGED: from "strict" to "lax" for better compatibility
+        ...getCookieOptions(),
         maxAge: 60 * 60 * 1000, // 1 hour
       })
       .status(200)
@@ -356,11 +363,7 @@ export const logoutUser = (req, res) => {
     });
   }
 
-  res.clearCookie("access_token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax", // 🔥 CHANGED: from "Strict" to "lax" to match login controller
-  });
+  res.clearCookie("access_token", getCookieOptions());
 
   res.status(200).json({
     success: true,
@@ -379,7 +382,7 @@ export const deleteUser = async (req, res, next) => {
         .json({ success: false, message: "User not found!" });
     }
 
-    res.clearCookie("access_token");
+    res.clearCookie("access_token", getCookieOptions());
 
     res.status(200).json({
       success: true,

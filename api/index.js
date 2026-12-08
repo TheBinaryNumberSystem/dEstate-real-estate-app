@@ -1,8 +1,6 @@
+import "./config/env.js";
 import mongoose from "mongoose";
 import express from "express";
-import dotenv from "dotenv";
-import path from "path";
-import { fileURLToPath } from "url";
 import cookieParser from "cookie-parser";
 import userRouter from "./routes/user.route.js";
 import otpRouter from "./routes/otp.route.js";
@@ -10,17 +8,25 @@ import listingRouter from "./routes/listing.route.js";
 import uploadRouter from "./routes/upload.route.js";
 import cors from "cors";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-dotenv.config({ path: path.resolve(__dirname, ".env") });
-
 const app = express(); // <-- THIS MUST COME FIRST before using `app`
+
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+// Trust reverse proxy headers (Render/Railway) so secure cookies work behind TLS termination
+app.set("trust proxy", 1);
 
 // Enable CORS
 app.use(
   cors({
-    origin: "http://localhost:5173", // Allow your frontend origin
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true, // Allow cookies if you're using them
   })
 );
@@ -28,6 +34,11 @@ app.use(
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
+
+// Health check
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ success: true, status: "ok" });
+});
 
 // Routes
 app.use("/api/user", userRouter);
@@ -50,13 +61,15 @@ app.use((err, req, res, next) => {
   });
 });
 
+const PORT = process.env.PORT || 3000;
+
 // DB Connection and Server Start
 mongoose
   .connect(process.env.MONGO)
   .then(() => {
     console.log("Connected to MongoDB");
-    app.listen(3000, () => {
-      console.log("Server running on port 3000");
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
     });
   })
   .catch((err) => {
