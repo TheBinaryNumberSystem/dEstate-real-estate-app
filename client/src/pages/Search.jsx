@@ -9,6 +9,23 @@ import Loader from "../components/Loader";
 
 const DEFAULT_PRICE_RANGE = [0, 100000000];
 const AMENITY_KEYS = ["parking", "liftAvailable", "gym", "swimmingPool"];
+const INITIAL_FILTERS = {
+  location: "",
+  availableFor: "all",
+  furnished: "any",
+  bedrooms: "any",
+  bathrooms: "any",
+  floorNo: "any",
+  agreementPeriod: "any",
+  lockinPeriod: "no_lockin",
+  propertyType: "any",
+  propertyFacing: "any",
+  parking: false,
+  liftAvailable: false,
+  gym: false,
+  swimmingPool: false,
+  sort_order: "createdAt_desc",
+};
 
 const applyListingFilters = (allListings, filters, priceRange) => {
   let filtered = [...allListings];
@@ -182,22 +199,10 @@ function Search() {
   const [filtering, setFiltering] = useState(false);
   const [priceRange, setPriceRange] = useState([...DEFAULT_PRICE_RANGE]);
   const [priceError, setPriceError] = useState("");
+  const [priceResetKey, setPriceResetKey] = useState(0);
   const [filters, setFilters] = useState({
-    location: "",
+    ...INITIAL_FILTERS,
     availableFor: availableForParam || "all",
-    furnished: "any",
-    bedrooms: "any",
-    bathrooms: "any",
-    floorNo: "any",
-    agreementPeriod: "any",
-    lockinPeriod: "no_lockin",
-    propertyType: "any",
-    propertyFacing: "any",
-    parking: false,
-    liftAvailable: false,
-    gym: false,
-    swimmingPool: false,
-    sort_order: "createdAt_desc",
   });
   const increment = 9;
   const [visibleCount, setVisibleCount] = useState(increment);
@@ -282,6 +287,16 @@ function Search() {
     setShowFilters(false);
   };
 
+  const handleResetFilters = () => {
+    hasInteractedRef.current = true;
+    setFilters({ ...INITIAL_FILTERS });
+    setPriceRange([...DEFAULT_PRICE_RANGE]);
+    setPriceError("");
+    setPriceResetKey((prev) => prev + 1);
+    setShowFilters(false);
+    navigate("/search", { replace: true });
+  };
+
   const handleLoadMore = () => {
     setVisibleCount((prev) => prev + increment);
   };
@@ -353,6 +368,7 @@ function Search() {
           <div className="flex flex-col gap-2">
             <label className="font-semibold">Price Range:</label>
             <PriceSlider
+              key={priceResetKey}
               min={0}
               max={100000000}
               step={100}
@@ -582,6 +598,14 @@ function Search() {
             className="bg-slate-700 text-white font-semibold tracking-wide hover:cursor-pointer p-3 rounded-lg uppercase hover:opacity-95 disabled:bg-slate-400 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             Apply Filters
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="border border-slate-700 bg-white text-slate-700 font-semibold tracking-wide hover:cursor-pointer p-3 rounded-lg uppercase hover:bg-slate-200 transition-colors"
+          >
+            Reset Filters
           </button>
         </form>
       </div>
