@@ -27,7 +27,7 @@ function Footer() {
         </div>
 
         {/* Right: Contact Info */}
-        <div className="flex flex-col md:flex-row md:items-center md:space-x-2">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-x-2">
           <p>Contact me:</p>
           <a
             href="mailto:destate2025@zoho.com"
